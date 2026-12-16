@@ -91,7 +91,7 @@ export function baseUrl(section: Section, sandbox: boolean): string {
 	return `https://${host}${sandbox ? '-sandbox' : ''}.wildberries.ru`;
 }
 
-function header(headers: IDataObject | undefined, name: string): string | undefined {
+export function header(headers: IDataObject | undefined, name: string): string | undefined {
 	if (!headers) return undefined;
 	const key = Object.keys(headers).find((k) => k.toLowerCase() === name);
 	const value = key === undefined ? undefined : headers[key];

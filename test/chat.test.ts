@@ -131,6 +131,15 @@ describe('Chat → Download File', () => {
 		expect(out[0].binary?.file).toMatchObject({ fileName: 'photo.png', mimeType: 'image/png' });
 	});
 
+	it('treats a JSON error with HTTP 200 as an error, not as a file', async () => {
+		const { ctx } = fakeContext({ downloadId: 'd', binaryPropertyName: 'file' }, () => ({
+			statusCode: 200,
+			headers: { 'Content-Type': 'application/json; charset=utf-8' },
+			body: Buffer.from('{"error":true,"errorText":"file not found"}'),
+		}));
+		await expect(chat.downloadFile(ctx, 0)).rejects.toThrow('file not found');
+	});
+
 	it('explains a file that is still moderated (202)', async () => {
 		const { ctx } = fakeContext({ downloadId: 'd' }, () => ({
 			statusCode: 202,

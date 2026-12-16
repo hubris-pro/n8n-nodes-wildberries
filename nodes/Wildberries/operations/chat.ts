@@ -1,7 +1,14 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { wbBody, wbRequest, type WbContext, type WbRequestOptions } from '../lib/api';
-import { parseBody } from '../lib/errors';
+import {
+	apiError,
+	header,
+	wbBody,
+	wbRequest,
+	type WbContext,
+	type WbRequestOptions,
+} from '../lib/api';
+import { isErrorBody, parseBody } from '../lib/errors';
 import { requireText } from '../lib/params';
 import { toItem, toItems } from './types';
 
@@ -203,13 +210,20 @@ export async function downloadFile(
 			{ itemIndex: i },
 		);
 	}
-	const headers = response.headers;
-	const mimeType = String(headers['content-type'] ?? 'application/octet-stream')
+	const headers = response.headers as IDataObject;
+	const mimeType = (header(headers, 'content-type') ?? 'application/octet-stream')
 		.split(';')[0]
 		.trim();
-	const fileName =
-		fileNameFrom(headers['content-disposition']) ?? `${id}.${EXTENSIONS[mimeType] ?? 'bin'}`;
 	const buffer = Buffer.from(response.body);
+	// A JSON body is WB explaining a refusal, not the file.
+	if (mimeType === 'application/json') {
+		const text = buffer.toString('utf8');
+		if (isErrorBody(text))
+			throw apiError(ctx, { section: 'chat', itemIndex: i }, response.statusCode, text);
+	}
+	const fileName =
+		fileNameFrom(header(headers, 'content-disposition')) ??
+		`${id}.${EXTENSIONS[mimeType] ?? 'bin'}`;
 	const binary = await ctx.helpers.prepareBinaryData(buffer, fileName, mimeType);
 	return [
 		{

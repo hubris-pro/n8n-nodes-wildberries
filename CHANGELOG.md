@@ -15,4 +15,5 @@ Initial version.
   - Order (FBS): Get New, Get Many, Get Statuses.
   - Finance: Get Balance.
 - **Wildberries Trigger** (polling): New Feedback, New Question, New Chat Message, New FBS Order. One request per poll, no history replay on activation, repeats dropped by ID.
+- Edit Answer reads the answer first: WB answers success to an edit it does not apply (an answer under moderation).
 - The token is checked before a request (expiry, categories, read-only, test token and sandbox). Rate limits: short waits are repeated, long ones fail with the time to wait; other 4xx are never repeated; reads are repeated after 5xx.

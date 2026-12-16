@@ -99,12 +99,17 @@ How the node handles errors:
 ## Limits of Wildberries worth knowing
 
 - Feedback answers and question answers go through WB moderation before they are published.
-- An answer to a feedback or a question can be edited once within 60 days.
+- An answer to a feedback or a question can be edited once within 60 days, and not while it is under moderation. WB accepts such an edit and keeps the old text, so Edit Answer reads the answer first and refuses when WB marks it as not editable.
+- A section can be closed for a seller account even when the token has its category: WB then answers 401 "Access denied". If the credential test succeeds, the token is fine.
 - WB does not check the feedback ID of Answer: a wrong ID gives no error.
 - Stock Update: WB itself does not check parameter names; the node checks `chrtId` and `amount` before sending.
 - Price updates are processed later; use Get Upload Status with the returned `uploadID`.
 - A new product card syncs with prices and stocks for up to 30 minutes.
 - FBS orders: Get Many returns orders of the last 3 months without status; use Get Statuses for the status.
+
+## Checked against the live API
+
+Every operation was run through a real n8n against the WB API in December 2026: reads on a live seller account (feedbacks, questions, chats and events, prices, warehouses, FBS orders, balance), writes in the WB sandbox (product cards, price upload and its status, stocks), and on the live account answers to feedbacks and a question, an answer edit and a chat message. The trigger was checked in manual mode for every event and in active mode, including rate-limit errors of a basic token. Download File was not checked live: the test account had no chat attachments.
 
 ## Compatibility
 

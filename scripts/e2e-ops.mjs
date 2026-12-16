@@ -153,12 +153,15 @@ if (card.nmID) {
 await check('product get (missing → error)', node('product', 'get', { searchBy: 'vendorCode', searchValue: 'no-such-article-n8n-e2e' }), failsWith(/No product card/));
 await check('price get many (3)', node('price', 'getAll', { returnAll: false, limit: 3 }), okList(3));
 if (card.nmID) {
-	await check('price get many (one nmID)', node('price', 'getAll', { returnAll: true, filters: { nmId: card.nmID } }), (r) => isOk(r) && r.items.length <= 1);
+	res = await check('price get many (one nmID)', node('price', 'getAll', { returnAll: true, filters: { nmId: card.nmID } }), (r) => isOk(r) && r.items.length <= 1);
 }
+// WB refuses a price that is already set, so every run sets the other one of two prices.
+const currentPrice = first(res)?.sizes?.[0]?.price;
 if (SANDBOX && card.nmID) {
+	const newPrice = currentPrice === 1500 ? '1600' : '1500';
 	res = await check(
 		'price update (sandbox)',
-		node('price', 'update', { inputMode: 'fields', prices: { product: [{ nmID: card.nmID, price: '1500', discount: '10' }] } }),
+		node('price', 'update', { inputMode: 'fields', prices: { product: [{ nmID: card.nmID, price: newPrice, discount: '10' }] } }),
 		(r) => isOk(r) && !!first(r).uploadID,
 	);
 	const uploadID = first(res).uploadID;

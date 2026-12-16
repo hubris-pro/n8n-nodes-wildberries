@@ -88,7 +88,7 @@ export const feedbackFields: INodeProperties[] = [
 		displayOptions: show('feedback', ['getAll']),
 	},
 	returnAllField('feedback', ['getAll', 'getArchived']),
-	limitField('feedback', ['getAll', 'getArchived'], 204990),
+	limitField('feedback', ['getAll', 'getArchived'], 200000),
 	{
 		displayName: 'Filters',
 		name: 'filters',

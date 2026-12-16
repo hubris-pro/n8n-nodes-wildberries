@@ -101,7 +101,7 @@ How the node handles errors:
 - Feedback answers and question answers go through WB moderation before they are published.
 - An answer to a feedback or a question can be edited once within 60 days.
 - WB does not check the feedback ID of Answer: a wrong ID gives no error.
-- Stock Update: WB does not check parameter names, so a typo in JSON keys answers "success" and changes nothing. Use `chrtId` and `amount`.
+- Stock Update: WB itself does not check parameter names; the node checks `chrtId` and `amount` before sending.
 - Price updates are processed later; use Get Upload Status with the returned `uploadID`.
 - A new product card syncs with prices and stocks for up to 30 minutes.
 - FBS orders: Get Many returns orders of the last 3 months without status; use Get Statuses for the status.

@@ -127,6 +127,7 @@ async function readTask(
 		// The processed list may answer an unknown ID with 400 or 404; then look among pending ones.
 		const code = error instanceof NodeApiError ? String(error.httpCode) : '';
 		if (kind === 'history' && (code === '400' || code === '404')) return undefined;
+		// Already a node error (an API error or a refused token); the lint rule wants it wrapped.
 		throw new NodeApiError(ctx.getNode(), error as JsonObject, { itemIndex: i });
 	}
 	const task = response.body?.data;

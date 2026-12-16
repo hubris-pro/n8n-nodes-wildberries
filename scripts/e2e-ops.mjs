@@ -65,6 +65,8 @@ if (SANDBOX) {
 	const list = await wbDirect(token, 'POST', `${host('content-api')}/content/v2/get/cards/list`, {
 		settings: { cursor: { limit: 1 }, filter: { withPhoto: -1 } },
 	});
+	// The sandbox allows 1 request per second for all methods together.
+	await sleep(1500);
 	if ((list.json?.cards ?? []).length === 0) {
 		const created = await wbDirect(token, 'POST', `${host('content-api')}/content/v2/cards/upload`, [
 			{
@@ -82,12 +84,15 @@ if (SANDBOX) {
 			},
 		]);
 		console.log(`setup: card upload HTTP ${created.status} ${JSON.stringify(created.json).slice(0, 200)}`);
-		await sleep(2000);
+		await sleep(5000);
 	}
 	const warehouses = await wbDirect(token, 'GET', `${host('marketplace-api')}/api/v3/warehouses`);
 	if (Array.isArray(warehouses.json) && warehouses.json.length === 0) {
+		await sleep(1500);
 		const offices = await wbDirect(token, 'GET', `${host('marketplace-api')}/api/v3/offices`);
-		const office = (Array.isArray(offices.json) ? offices.json : []).find((o) => !o.selected);
+		await sleep(1500);
+		// Sandbox offices are shared by all sellers, so "selected" says nothing about this account.
+		const office = (Array.isArray(offices.json) ? offices.json : []).find((o) => o.deliveryType === 1);
 		if (office) {
 			const created = await wbDirect(token, 'POST', `${host('marketplace-api')}/api/v3/warehouses`, {
 				name: 'n8n e2e',

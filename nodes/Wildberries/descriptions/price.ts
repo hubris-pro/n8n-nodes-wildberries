@@ -100,7 +100,8 @@ export const priceFields: INodeProperties[] = [
 		name: 'pricesJson',
 		type: 'json',
 		required: true,
-		default: '[\n  { "nmID": 123456, "price": 1990, "discount": 15 }\n]',
+		default: '[]',
+		placeholder: '[{ "nmID": 123456, "price": 1990, "discount": 15 }]',
 		description:
 			'Array of up to 1000 objects with nmID and a price, a discount or both (whole numbers)',
 		displayOptions: { show: { resource: ['price'], operation: ['update'], inputMode: ['json'] } },

@@ -129,19 +129,41 @@ describe('Wildberries Trigger', () => {
 			{ eventID: 'e1', sender: 'client', addTimestamp: Date.now() + 1000 },
 			{ eventID: 'e2', sender: 'seller', addTimestamp: Date.now() + 2000 },
 		];
+		// A stale `next` (older than the poll start) must not move the position back.
 		let answer = { result: { next: 111, totalEvents: 0, events: [] as IDataObject[] } };
 		const respond = routes({ 'GET /api/v1/seller/events': () => ok(answer) });
 
+		const before = Date.now();
 		const first = pollContext({ event: 'newChatMessage' }, respond, staticData);
 		expect(await trigger.poll.call(first.ctx)).toBeNull();
-		expect(staticData.next).toBe(111);
+		const stored = staticData.next as number;
+		expect(stored).toBeGreaterThanOrEqual(before);
 
-		answer = { result: { next: 222, totalEvents: 2, events } };
+		const later = stored + 60_000;
+		answer = { result: { next: later, totalEvents: 2, events } };
 		const second = pollContext({ event: 'newChatMessage' }, respond, staticData);
 		const out = await trigger.poll.call(second.ctx);
-		expect(second.calls[0].qs).toEqual({ next: 111 });
+		expect(second.calls[0].qs).toEqual({ next: stored });
 		expect(out?.[0].map((item) => item.json.eventID)).toEqual(['e1']);
-		expect(staticData.next).toBe(222);
+		expect(staticData.next).toBe(later);
+	});
+
+	it('chat: dates an event by addTimestamp (ms), not by addTime rounded to seconds', async () => {
+		const now = Date.now();
+		const staticData: IDataObject = { event: 'newChatMessage', floor: now, seen: [], next: now };
+		const second = new Date(Math.floor(now / 1000) * 1000).toISOString();
+		const respond = routes({
+			'GET /api/v1/seller/events': ok({
+				result: {
+					next: now + 1000,
+					totalEvents: 1,
+					events: [{ eventID: 'e1', sender: 'client', addTimestamp: now + 200, addTime: second }],
+				},
+			}),
+		});
+		const { ctx } = pollContext({ event: 'newChatMessage' }, respond, staticData);
+		const out = await trigger.poll.call(ctx);
+		expect(out?.[0].map((item) => item.json.eventID)).toEqual(['e1']);
 	});
 
 	it('chat: can include seller messages', async () => {

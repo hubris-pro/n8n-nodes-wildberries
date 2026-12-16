@@ -18,14 +18,15 @@ export const POLL_RATE_HINT =
 const POLL_REQUEST = { retry: false, rateLimitHint: POLL_RATE_HINT };
 
 /** How far back the manual run looks for a chat event to show. */
-export const MANUAL_CHAT_LOOKBACK_MS = 7 * 24 * 3600 * 1000;
+export const MANUAL_CHAT_LOOKBACK_MS = 24 * 3600 * 1000;
 
 type Event = 'newFeedback' | 'newQuestion' | 'newChatMessage' | 'newOrder';
 
 const NOTHING_YET: Record<Event, string> = {
 	newFeedback: 'There are no unanswered feedbacks yet, so there is nothing to show',
 	newQuestion: 'There are no unanswered questions yet, so there is nothing to show',
-	newChatMessage: 'There are no chat messages in the last 7 days, so there is nothing to show',
+	newChatMessage:
+		'The first page of chat events of the last 24 hours has no buyer messages, so there is nothing to show',
 	newOrder: 'There are no new FBS orders yet, so there is nothing to show',
 };
 
@@ -61,7 +62,8 @@ async function fetchOrders(ctx: IPollFunctions): Promise<Candidate[]> {
 function eventCandidates(events: IDataObject[]): Candidate[] {
 	return events.map((json) => ({
 		id: String(json.eventID),
-		t: toMs(json.addTime) ?? toMs(json.addTimestamp) ?? Date.now(),
+		// addTimestamp is in ms; addTime is rounded to seconds and would fall under the first floor.
+		t: toMs(json.addTimestamp) ?? toMs(json.addTime) ?? Date.now(),
 		json,
 	}));
 }
@@ -129,7 +131,7 @@ export class WildberriesTrigger implements INodeType {
 						displayName: 'Items per Poll',
 						name: 'take',
 						type: 'number',
-						typeOptions: { minValue: 1, maxValue: 5000 },
+						typeOptions: { minValue: 1, maxValue: 10000 },
 						default: 500,
 						description:
 							'How many of the newest unanswered feedbacks or questions each poll reads (one request). Items older than this window are not seen.',
@@ -165,7 +167,8 @@ export class WildberriesTrigger implements INodeType {
 			const start = state ? (state.next ?? now) : now - MANUAL_CHAT_LOOKBACK_MS;
 			const page = await fetchEvents(this, start, undefined, POLL_REQUEST);
 			candidates = eventCandidates(page.events);
-			next = page.next && page.next > 0 ? page.next : start;
+			// Never move back: a stale `next` from WB would make every later poll re-read old pages.
+			next = Math.max(page.next ?? 0, start);
 		} else if (event === 'newOrder') {
 			candidates = await fetchOrders(this);
 		} else {

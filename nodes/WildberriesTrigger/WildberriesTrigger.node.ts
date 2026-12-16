@@ -154,7 +154,7 @@ export class WildberriesTrigger implements INodeType {
 		const options = this.getNodeParameter('options', {}) as IDataObject;
 		const manual = this.getMode() === 'manual';
 		const now = Date.now();
-		const onlyBuyer = options.onlyBuyerMessages !== false;
+		const onlyBuyer = event === 'newChatMessage' && options.onlyBuyerMessages !== false;
 		const isBuyerMessage = (c: Candidate) => !onlyBuyer || c.json.sender === 'client';
 		// A manual run shows data but never moves the saved position.
 		const state = manual ? undefined : stateFor(this.getWorkflowStaticData('node'), event);

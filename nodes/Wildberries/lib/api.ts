@@ -142,7 +142,7 @@ function rateLimitError(
 
 /** Hints for HTTP statuses whose WB text does not say what to do. */
 const STATUS_HINTS: Record<number, string> = {
-	401: 'Wildberries did not accept the token: it is wrong, expired or was deleted. Check the credential.',
+	401: 'Either the token is wrong, expired or deleted, or Wildberries closed this section for the seller account (this happens even when the token has the category). Press "Test" in the credential: if it succeeds, the token is fine and the section is closed for the account.',
 	402: 'Wildberries asks for a payment for this service (only services from the WB solutions catalog get this error).',
 	403: 'Access denied: the token needs the category of this method, the method must be available for this token type, and the user who created the token must still exist.',
 	404: 'Not found. Check the IDs in the request.',

@@ -1,4 +1,5 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { wbBody } from '../lib/api';
 import { collectOffset } from '../lib/pagination';
 import { checkLength, compact, readDate, readLimit, requireText } from '../lib/params';
@@ -120,7 +121,37 @@ export async function answer(ctx: IExecuteFunctions, i: number): Promise<INodeEx
 	return [toItem({ id, answered: true }, i)];
 }
 
+/**
+ * WB answers 204 to an edit it does not apply (an answer under moderation, an answer already
+ * edited, a wrong ID), so the answer is read first and its `editable` flag decides.
+ */
+async function assertEditable(ctx: IExecuteFunctions, i: number): Promise<void> {
+	const id = requireText(ctx, ctx.getNodeParameter('feedbackId', i), 'Feedback ID', i);
+	const body = await wbBody<{ data?: { answer?: { editable?: boolean; state?: string } | null } }>(
+		ctx,
+		{ section: 'feedbacks', method: 'GET', path: '/api/v1/feedback', qs: { id }, itemIndex: i },
+	);
+	const current = body?.data?.answer;
+	if (!current) {
+		throw new NodeOperationError(ctx.getNode(), `Feedback ${id} has no answer to edit`, {
+			description: 'Use the Answer operation instead.',
+			itemIndex: i,
+		});
+	}
+	if (current.editable === false) {
+		throw new NodeOperationError(
+			ctx.getNode(),
+			`Wildberries does not allow editing the answer to feedback ${id} now`,
+			{
+				description: `Answer state: ${current.state ?? 'unknown'}. WB lets you edit an answer once within 60 days, and not while it is under moderation (state "reviewRequired").`,
+				itemIndex: i,
+			},
+		);
+	}
+}
+
 export async function editAnswer(ctx: IExecuteFunctions, i: number): Promise<INodeExecutionData[]> {
+	await assertEditable(ctx, i);
 	const { id } = await sendAnswer(ctx, i, 'PATCH');
 	return [toItem({ id, edited: true }, i)];
 }

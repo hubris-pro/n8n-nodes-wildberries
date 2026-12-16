@@ -86,13 +86,37 @@ describe('Feedback', () => {
 		expect(calls[0].body).toEqual({ id: 'f1', text: 'Спасибо за отзыв!' });
 	});
 
-	it('editAnswer uses PATCH', async () => {
+	it('editAnswer reads the answer, then uses PATCH', async () => {
 		const { ctx, calls } = fakeContext(
 			{ feedbackId: 'f1', text: 'Новый ответ' },
-			routes({ 'PATCH /api/v1/feedbacks/answer': { statusCode: 204 } }),
+			routes({
+				'GET /api/v1/feedback': ok({ data: { answer: { text: 'Старый', editable: true } } }),
+				'PATCH /api/v1/feedbacks/answer': { statusCode: 204 },
+			}),
 		);
 		expect((await feedback.editAnswer(ctx, 0))[0].json).toEqual({ id: 'f1', edited: true });
+		expect(calls.map((c) => c.method)).toEqual(['GET', 'PATCH']);
+	});
+
+	it('editAnswer refuses an answer WB will not change (it answers 204 anyway)', async () => {
+		const { ctx, calls } = fakeContext(
+			{ feedbackId: 'f1', text: 'Новый ответ' },
+			routes({
+				'GET /api/v1/feedback': ok({
+					data: { answer: { text: 'Старый', state: 'reviewRequired', editable: false } },
+				}),
+			}),
+		);
+		await expect(feedback.editAnswer(ctx, 0)).rejects.toThrow('does not allow editing');
 		expect(calls).toHaveLength(1);
+	});
+
+	it('editAnswer refuses a feedback without an answer', async () => {
+		const { ctx } = fakeContext(
+			{ feedbackId: 'f1', text: 'Новый ответ' },
+			routes({ 'GET /api/v1/feedback': ok({ data: { answer: null } }) }),
+		);
+		await expect(feedback.editAnswer(ctx, 0)).rejects.toThrow('has no answer to edit');
 	});
 
 	it('get returns the data of the feedback', async () => {

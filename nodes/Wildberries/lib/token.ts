@@ -107,6 +107,8 @@ export function tokenProblem(info: TokenInfo, need: TokenRequirement): string | 
 	if (!info.test && info.kind !== undefined && need.sandbox) {
 		return 'The sandbox accepts only test tokens. Turn off "Sandbox" in the credential, or create a test token.';
 	}
+	// A test token carries s=0 but opens every category in the sandbox.
+	if (info.test) return undefined;
 	if (need.category && info.scopes !== undefined && !hasBit(info.scopes, CATEGORY[need.category])) {
 		return `The token has no access to the "${CATEGORY_LABELS[need.category]}" category. Create a token with this category checked.`;
 	}

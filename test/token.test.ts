@@ -65,6 +65,11 @@ describe('tokenProblem', () => {
 		).toBeUndefined();
 	});
 
+	it('lets a test token into every category of the sandbox (WB sends s=0)', () => {
+		const sandboxNeed = { ...need, sandbox: true, write: true };
+		expect(tokenProblem({ kind: 'test', test: true, scopes: 0 }, sandboxNeed)).toBeUndefined();
+	});
+
 	it('names the missing category', () => {
 		expect(tokenProblem(personal(bits(1)), need)).toMatch(/"Questions and Feedbacks" category/);
 	});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The User-Agent of every request is now `wbas_hubris.pro3572`, the value Wildberries issued to Hubris for its catalog of business solutions.
+
 ## 0.1.1
 
 - Every request, including the credential test, carries `User-Agent: Hubris (n8n-nodes-wildberries; +https://hubris.pro)`, so Wildberries can count the sellers who use the package (see "Request label" in the README).

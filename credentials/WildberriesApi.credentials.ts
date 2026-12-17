@@ -49,6 +49,7 @@ export class WildberriesApi implements ICredentialType {
 			baseURL:
 				'={{$credentials.sandbox ? "https://feedbacks-api-sandbox.wildberries.ru" : "https://common-api.wildberries.ru"}}',
 			url: '/ping',
+			headers: { 'User-Agent': 'Hubris (n8n-nodes-wildberries; +https://hubris.pro)' },
 		},
 	};
 }

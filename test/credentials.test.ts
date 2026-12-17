@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WildberriesApi } from '../credentials/WildberriesApi.credentials';
+import { USER_AGENT } from '../nodes/Wildberries/lib/api';
 
 describe('WildberriesApi credential', () => {
 	const credential = new WildberriesApi();
@@ -25,5 +26,9 @@ describe('WildberriesApi credential', () => {
 		expect(request.baseURL).toContain('https://feedbacks-api-sandbox.wildberries.ru');
 		expect(request.baseURL).toContain('https://common-api.wildberries.ru');
 		expect(request.url).not.toContain('seller-info');
+	});
+
+	it('marks the test request with the same User-Agent as the node', () => {
+		expect(credential.test.request.headers).toEqual({ 'User-Agent': USER_AGENT });
 	});
 });

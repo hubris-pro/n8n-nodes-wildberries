@@ -13,7 +13,12 @@ import { decodeToken, tokenProblem, type Category, type TokenInfo } from './toke
 export type WbContext = IExecuteFunctions | IPollFunctions;
 
 export const CREDENTIAL = 'wildberriesApi';
-const USER_AGENT = 'n8n-nodes-wildberries';
+/**
+ * Every request is marked as coming from Hubris: WB counts the sellers of a service by its
+ * User-Agent (rules of the WB catalog of business solutions). Kept without a version so the
+ * value stays the same across releases.
+ */
+export const USER_AGENT = 'Hubris (n8n-nodes-wildberries; +https://hubris.pro)';
 const REQUEST_TIMEOUT_MS = 60_000;
 
 export interface SectionInfo {

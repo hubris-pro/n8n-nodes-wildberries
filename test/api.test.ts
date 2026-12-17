@@ -87,6 +87,14 @@ describe('wbRequest', () => {
 		});
 	});
 
+	it('marks every request with the Hubris User-Agent', async () => {
+		const { ctx, calls } = fakeContext({}, () => ok({}));
+		await wbRequest(ctx, { section: 'feedbacks', method: 'GET', path: '/x' });
+		expect(calls[0].options.headers).toMatchObject({
+			'User-Agent': 'Hubris (n8n-nodes-wildberries; +https://hubris.pro)',
+		});
+	});
+
 	it('uses the sandbox host with a test token', async () => {
 		const token = makeToken({ acc: 2, s: bits(1, 3, 4, 7), t: true });
 		const { ctx, calls } = fakeContext({}, () => ok({}), { token, sandbox: true });

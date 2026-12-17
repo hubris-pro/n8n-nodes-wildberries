@@ -91,7 +91,7 @@ describe('wbRequest', () => {
 		const { ctx, calls } = fakeContext({}, () => ok({}));
 		await wbRequest(ctx, { section: 'feedbacks', method: 'GET', path: '/x' });
 		expect(calls[0].options.headers).toMatchObject({
-			'User-Agent': 'Hubris (n8n-nodes-wildberries; +https://hubris.pro)',
+			'User-Agent': 'wbas_hubris.pro3572',
 		});
 	});
 

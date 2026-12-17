@@ -109,7 +109,7 @@ How the node handles errors:
 
 ## Request label
 
-Every request of the node, the trigger and the credential test carries the header `User-Agent: Hubris (n8n-nodes-wildberries; +https://hubris.pro)`. Wildberries counts the sellers who use a service by this label, which Hubris, the maintainer of the package, needs for the WB catalog of business solutions. The header carries no data about you or your account; your token goes only to Wildberries.
+Every request of the node, the trigger and the credential test carries the header `User-Agent: wbas_hubris.pro3572`. Wildberries issued this label to Hubris, the maintainer of the package, and counts the sellers who use the service by it; Hubris needs that for the WB catalog of business solutions. The header carries no data about you or your account; your token goes only to Wildberries.
 
 ## Checked against the live API
 

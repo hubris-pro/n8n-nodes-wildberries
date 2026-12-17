@@ -14,11 +14,10 @@ export type WbContext = IExecuteFunctions | IPollFunctions;
 
 export const CREDENTIAL = 'wildberriesApi';
 /**
- * Every request is marked as coming from Hubris: WB counts the sellers of a service by its
- * User-Agent (rules of the WB catalog of business solutions). Kept without a version so the
- * value stays the same across releases.
+ * The User-Agent Wildberries issued to Hubris for its catalog of business solutions: WB counts
+ * the sellers of a service by it. The value must stay exactly as issued.
  */
-export const USER_AGENT = 'Hubris (n8n-nodes-wildberries; +https://hubris.pro)';
+export const USER_AGENT = 'wbas_hubris.pro3572';
 const REQUEST_TIMEOUT_MS = 60_000;
 
 export interface SectionInfo {

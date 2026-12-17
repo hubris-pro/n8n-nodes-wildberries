@@ -107,6 +107,10 @@ How the node handles errors:
 - A new product card syncs with prices and stocks for up to 30 minutes.
 - FBS orders: Get Many returns orders of the last 3 months without status; use Get Statuses for the status.
 
+## Request label
+
+Every request of the node, the trigger and the credential test carries the header `User-Agent: Hubris (n8n-nodes-wildberries; +https://hubris.pro)`. Wildberries counts the sellers who use a service by this label, which Hubris, the maintainer of the package, needs for the WB catalog of business solutions. The header carries no data about you or your account; your token goes only to Wildberries.
+
 ## Checked against the live API
 
 Every operation was run through a real n8n against the WB API in December 2026: reads on a live seller account (feedbacks, questions, chats and events, prices, warehouses, FBS orders, balance), writes in the WB sandbox (product cards, price upload and its status, stocks), and on the live account answers to feedbacks and a question, an answer edit and a chat message. The trigger was checked in manual mode for every event and in active mode, including rate-limit errors of a basic token. Download File was not checked live: the test account had no chat attachments.
